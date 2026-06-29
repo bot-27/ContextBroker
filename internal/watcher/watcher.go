@@ -75,7 +75,7 @@ func (w *Watcher) AddRecursive(dir string) error {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if strings.HasPrefix(name, ".") || name == "vendor" || name == "node_modules" {
+			if strings.HasPrefix(name, ".") || name == "vendor" || name == "node_modules" || name == "venv" {
 				return filepath.SkipDir
 			}
 			if err := w.fsw.Add(path); err != nil {

@@ -66,7 +66,11 @@ func main() {
 
 	// 3. Initialize Graph and Parser
 	depGraph := graph.NewDependencyGraph()
-	goParser := parser.NewGoParser()
+	codeParser := parser.NewMultiParser(
+		parser.NewGoParser(),
+		parser.NewPythonParser(),
+		parser.NewJSParser(),
+	)
 
 	// 4. Perform Initial Scan & Re-index
 	log.Printf("[Broker] Running scan and cache validation...")
@@ -78,10 +82,10 @@ func main() {
 			return nil
 		}
 		name := d.Name()
-		if d.IsDir() && (strings.HasPrefix(name, ".") || name == "vendor" || name == "node_modules") {
+		if d.IsDir() && (strings.HasPrefix(name, ".") || name == "vendor" || name == "node_modules" || name == "venv") {
 			return filepath.SkipDir
 		}
-		if !d.IsDir() && filepath.Ext(name) == ".go" {
+		if !d.IsDir() && codeParser.SupportsExtension(filepath.Ext(name)) {
 			src, err := os.ReadFile(path)
 			if err != nil {
 				return nil
@@ -92,7 +96,7 @@ func main() {
 
 			existingHash, _ := indexer.GetFileHash(rel)
 			if existingHash != hash {
-				symbols, _, err := parser.ParseAndIndex(goParser, filepath.Base(path), src)
+				symbols, _, err := parser.ParseAndIndex(codeParser, filepath.Base(path), src)
 				if err == nil {
 					_, _ = indexer.ReindexFile(rel, hash, symbols)
 					indexedCount++
@@ -114,7 +118,7 @@ func main() {
 	log.Printf("[Broker] Dependency graph loaded (%d nodes, %d edges)", depGraph.NodeCount(), depGraph.EdgeCount())
 
 	// 6. Setup Watcher
-	wt, err := watcher.NewWatcher(absTarget, indexer, goParser, 500*time.Millisecond)
+	wt, err := watcher.NewWatcher(absTarget, indexer, codeParser, 500*time.Millisecond)
 	if err != nil {
 		log.Fatalf("[Broker] Watcher init error: %v", err)
 	}
