@@ -1,4 +1,4 @@
-module github.com/contextbroker/context-broker
+module github.com/bot-27/ContextBroker
 
 go 1.25.0
 
