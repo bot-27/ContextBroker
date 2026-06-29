@@ -15,18 +15,33 @@ Think of **Code Context Broker** as a smart, automatic GPS map for your codebase
 
 ---
 
-## 🚀 How to Use
+## 🚀 How to Use on Any Project
 
-### 1. Build & Quick Start
+### 1. Global Installation (Recommended)
 
-Clone the repository and build the standalone binary executable:
+Install `broker` globally so you can run it from any terminal on any project:
 
 ```bash
-# Build the broker executable
-go build -o broker.exe ./cmd/broker/
+go install github.com/bot-27/ContextBroker/cmd/broker@latest
+```
 
-# Run the broker against any target codebase directory (e.g. current directory)
-./broker.exe -dir .
+---
+
+### 2. Running on Any Project
+
+Simply navigate (`cd`) into **any project folder** on your computer and launch the broker:
+
+```bash
+# Navigate to any project on your machine
+cd D:/path/to/any-project
+
+# Launch the broker on that directory
+broker -dir .
+```
+
+Alternatively, run the compiled binary directly:
+```bash
+./broker.exe -dir D:/path/to/any-project
 ```
 
 Upon launching, the broker will:
@@ -37,7 +52,7 @@ Upon launching, the broker will:
 
 ---
 
-### 2. Command-Line Options
+### 3. Command-Line Options
 
 | Flag | Default | Description |
 |---|---|---|
@@ -46,14 +61,14 @@ Upon launching, the broker will:
 | `-mcp` | `false` | Enable Model Context Protocol (MCP) server over `stdio` |
 | `-db` | `""` | Custom database path (defaults to `<dir>/.contextbroker/context_broker.db`) |
 
-Example running with custom options:
+Example running on a custom port with MCP enabled:
 ```bash
-./broker.exe -dir d:/my-go-project -port 9331 -mcp
+broker -dir D:/my-project -port 9331 -mcp
 ```
 
 ---
 
-### 3. Integrating with AI Editors & Assistants (MCP)
+### 4. Integrating with AI Editors & Assistants (MCP)
 
 To connect the broker to AI desktop apps like **Claude Desktop** or **Cursor** using MCP, add the following to your MCP configuration file (e.g., `claude_desktop_config.json`):
 
@@ -61,8 +76,8 @@ To connect the broker to AI desktop apps like **Claude Desktop** or **Cursor** u
 {
   "mcpServers": {
     "code-context-broker": {
-      "command": "d:\\contextBroker\\broker.exe",
-      "args": ["-dir", "d:\\path\\to\\your\\project", "-mcp"]
+      "command": "broker",
+      "args": ["-dir", "D:\\path\\to\\your\\project", "-mcp"]
     }
   }
 }
@@ -76,7 +91,7 @@ To connect the broker to AI desktop apps like **Claude Desktop** or **Cursor** u
 
 ---
 
-### 4. HTTP REST API Reference
+### 5. HTTP REST API Reference
 
 The broker runs a lightweight REST server on non-standard port `7331`. You can query endpoints directly using `curl` or HTTP clients:
 
